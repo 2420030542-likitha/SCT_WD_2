@@ -1,0 +1,480 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap');
+
+/* ==========================================================================
+   1. COLOR SYSTEM & DESIGN TOKENS
+   ========================================================================== */
+:root {
+  /* Colors */
+  --bg-darkspace: #070712;
+  --bg-card-glass: rgba(18, 20, 42, 0.55);
+  --border-glass: rgba(255, 255, 255, 0.08);
+  
+  --accent-cyan: #00f2fe;
+  --accent-purple: #9b51e0;
+  --accent-green: #00ff87;
+  --accent-red: #ff2a5f;
+  --accent-yellow: #ff9f43;
+  --accent-muted: #6b6f8a;
+  
+  /* Gradients */
+  --grad-main: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-purple) 100%);
+  --grad-start: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+  --grad-lap: linear-gradient(135deg, #9b51e0 0%, #e056fd 100%);
+  --grad-reset: linear-gradient(135deg, #576574 0%, #2f3640 100%);
+  
+  /* Typography */
+  --font-display: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  /* Shadows & Glows */
+  --shadow-glass: 0 16px 40px 0 rgba(0, 0, 0, 0.45);
+  --shadow-glow-cyan: 0 0 25px rgba(0, 242, 254, 0.25);
+  --shadow-glow-green: 0 0 25px rgba(0, 255, 135, 0.25);
+  --shadow-glow-purple: 0 0 25px rgba(155, 81, 224, 0.25);
+  
+  /* Layout Properties */
+  --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   2. GLOBAL RESETS
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-darkspace);
+  color: #ffffff;
+  font-family: var(--font-display);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Interactive Cursor Glow (Lerp backplate) */
+.cursor-glow-stopwatch {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(155, 81, 224, 0.08) 0%, rgba(0, 242, 254, 0.04) 50%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.01);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-cyan);
+}
+
+/* ==========================================================================
+   3. CONTAINER & GLASS CARD
+   ========================================================================== */
+.stopwatch-app-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 40px;
+  background: var(--bg-card-glass);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid var(--border-glass);
+  border-radius: 32px;
+  box-shadow: var(--shadow-glass);
+  z-index: 10;
+  position: relative;
+  transition: var(--transition-smooth);
+}
+.stopwatch-app-card:hover {
+  border-color: rgba(0, 242, 254, 0.2);
+  box-shadow: var(--shadow-glass), 0 0 40px rgba(0, 242, 254, 0.05);
+}
+
+/* App Header */
+.app-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.app-header h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 6px;
+  background: var(--grad-main);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.app-header p {
+  color: var(--accent-muted);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   4. CIRCULAR DIAL & DIGITAL READOUT
+   ========================================================================== */
+.timer-dial-container {
+  position: relative;
+  width: 290px;
+  height: 290px;
+  margin: 0 auto 30px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* SVG Progress Rings */
+.svg-ring-backplate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: rotate(-90deg); /* Start circle from 12 o'clock */
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.025);
+  stroke-width: 6px;
+}
+
+.ring-fill-seconds {
+  fill: none;
+  stroke: url(#cyan-purple-gradient);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  /* Circumference = 2 * PI * r = 2 * 3.14159 * 135 = 848.23 */
+  stroke-dasharray: 848.23;
+  stroke-dashoffset: 848.23;
+  transition: stroke-dashoffset 0.05s linear;
+  filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.4));
+}
+
+/* Inner Digital Display HUD */
+.digital-clock-hud {
+  position: absolute;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+}
+
+/* Millisecond Precise Time Numbers */
+.digital-time {
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  color: #ffffff;
+  text-shadow: 0 0 15px rgba(255,255,255,0.1);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+}
+
+/* Reduce fractional font size for cleaner visual rhythm */
+.digital-time span.fraction {
+  font-size: 2rem;
+  color: var(--accent-cyan);
+  margin-left: 2px;
+  opacity: 0.95;
+  font-weight: 600;
+}
+
+/* Active Status indicator badge */
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent-muted);
+  margin-top: 10px;
+  transition: var(--transition-fast);
+}
+
+.status-indicator span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-muted);
+  transition: var(--transition-fast);
+}
+
+/* Running state modifications */
+.stopwatch-app-card.running .status-indicator {
+  color: var(--accent-green);
+  border-color: rgba(0, 255, 135, 0.2);
+  background: rgba(0, 255, 135, 0.05);
+}
+.stopwatch-app-card.running .status-indicator span {
+  background-color: var(--accent-green);
+  box-shadow: 0 0 8px var(--accent-green);
+  animation: pulse-glow-green 1.5s infinite;
+}
+
+/* Paused state modifications */
+.stopwatch-app-card.paused .status-indicator {
+  color: var(--accent-yellow);
+  border-color: rgba(255, 159, 67, 0.2);
+  background: rgba(255, 159, 67, 0.05);
+}
+.stopwatch-app-card.paused .status-indicator span {
+  background-color: var(--accent-yellow);
+  box-shadow: 0 0 8px var(--accent-yellow);
+}
+
+/* ==========================================================================
+   5. CONTROLS DASHBOARD
+   ========================================================================== */
+.controls-dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.stopwatch-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 20px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 16px;
+  border: 1px solid var(--border-glass);
+  background: rgba(255,255,255,0.02);
+  color: #ffffff;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.stopwatch-btn svg {
+  width: 18px;
+  height: 18px;
+  transition: var(--transition-fast);
+}
+
+/* Start Button styling */
+#btn-start-pause {
+  background: var(--grad-start);
+  color: var(--bg-darkspace);
+  border: none;
+  grid-column: span 1;
+  box-shadow: 0 4px 15px rgba(0, 242, 254, 0.15);
+}
+#btn-start-pause:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 242, 254, 0.35), var(--shadow-glow-cyan);
+}
+
+/* Button style overrides when running (becomes Pause button) */
+.stopwatch-app-card.running #btn-start-pause {
+  background: linear-gradient(135deg, var(--accent-yellow) 0%, #ff6b6b 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(255, 159, 67, 0.15);
+}
+.stopwatch-app-card.running #btn-start-pause:hover {
+  box-shadow: 0 6px 20px rgba(255, 159, 67, 0.35);
+}
+
+/* Lap / Reset Buttons */
+#btn-lap-reset {
+  background: rgba(255, 255, 255, 0.03);
+}
+#btn-lap-reset:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+#btn-lap-reset:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Reset / Lap State in scripting */
+#btn-lap-reset.reset-active {
+  background: var(--grad-reset);
+  border: none;
+}
+#btn-lap-reset.reset-active:hover {
+  box-shadow: 0 4px 15px rgba(255,255,255,0.05);
+}
+
+/* ==========================================================================
+   6. LAP LOG PANEL
+   ========================================================================== */
+.laps-log-panel {
+  border-top: 1px solid var(--border-glass);
+  padding-top: 24px;
+  display: none; /* Hidden by default when no laps logged */
+}
+
+/* Panel Header */
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.panel-header h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent-muted);
+}
+
+/* Export Button */
+.btn-export {
+  background: transparent;
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--transition-fast);
+}
+.btn-export:hover {
+  background: rgba(0, 242, 254, 0.05);
+  border-color: var(--accent-cyan);
+}
+
+/* Lap Table Layout */
+.laps-table-wrapper {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.laps-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.laps-table th {
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--accent-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.laps-table td {
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255,255,255,0.02);
+}
+
+.laps-table tr {
+  animation: slide-in-row 0.3s ease forwards;
+}
+
+/* Highlight Best/Worst lap rows dynamically */
+.laps-table tr.lap-best td {
+  color: var(--accent-green);
+  text-shadow: 0 0 10px rgba(0, 255, 135, 0.15);
+}
+.laps-table tr.lap-best td::after {
+  content: " (Best)";
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.laps-table tr.lap-worst td {
+  color: var(--accent-red);
+  text-shadow: 0 0 10px rgba(255, 42, 95, 0.15);
+}
+.laps-table tr.lap-worst td::after {
+  content: " (Worst)";
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+/* ==========================================================================
+   7. KEYFRAMES & RESPONSIVENESS
+   ========================================================================== */
+@keyframes pulse-glow-green {
+  0% { transform: scale(1); opacity: 1; box-shadow: 0 0 4px var(--accent-green); }
+  50% { transform: scale(1.15); opacity: 0.6; box-shadow: 0 0 12px var(--accent-green); }
+  100% { transform: scale(1); opacity: 1; box-shadow: 0 0 4px var(--accent-green); }
+}
+
+@keyframes slide-in-row {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .stopwatch-app-card {
+    padding: 30px 20px;
+    border-radius: 24px;
+  }
+  .timer-dial-container {
+    width: 250px;
+    height: 250px;
+  }
+  /* Adjust SVG scale for smaller mobile layouts */
+  .svg-ring-backplate {
+    width: 250px;
+    height: 250px;
+    viewBox: 0 0 290 290;
+  }
+  .digital-time {
+    font-size: 2.6rem;
+  }
+  .digital-time span.fraction {
+    font-size: 1.7rem;
+  }
+}

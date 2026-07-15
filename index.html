@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Chrono | Precise Glassmorphic Stopwatch</title>
+  <meta name="description" content="A premium millisecond-precise stopwatch web application featuring dynamic SVG countdown ring and lap analytics.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Cursor Glow Aura -->
+  <div class="cursor-glow-stopwatch" id="stopwatch-cursor-glow"></div>
+
+  <!-- Stopwatch Main Dashboard -->
+  <main class="stopwatch-app-card" id="app-card">
+    <!-- Header -->
+    <header class="app-header">
+      <h1>CYBER CHRONO</h1>
+      <p>Precision Stopwatch</p>
+    </header>
+
+    <!-- Circular Dial HUD -->
+    <div class="timer-dial-container">
+      <!-- SVG Progress Ring -->
+      <svg class="svg-ring-backplate" width="290" height="290" viewBox="0 0 290 290">
+        <!-- SVG Gradient definitions -->
+        <defs>
+          <linearGradient id="cyan-purple-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00f2fe" />
+            <stop offset="100%" stop-color="#9b51e0" />
+          </linearGradient>
+        </defs>
+        
+        <!-- Track Backplate -->
+        <circle class="ring-track" cx="145" cy="145" r="135" />
+        
+        <!-- Animated Stroke Fill -->
+        <!-- Circumference = 2 * PI * r = 848.23 -->
+        <circle class="ring-fill-seconds" id="timer-ring-fill" cx="145" cy="145" r="135" />
+      </svg>
+
+      <!-- Digital Readout Center -->
+      <div class="digital-clock-hud">
+        <div class="digital-time" id="time-display">
+          <span id="display-minutes">00</span>:<span id="display-seconds">00</span><span class="fraction" id="display-centiseconds">.00</span>
+        </div>
+        
+        <!-- Active Badge -->
+        <div class="status-indicator" id="status-badge">
+          <span></span><span id="status-text">Ready</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Panel -->
+    <div class="controls-dashboard">
+      <!-- Start/Pause Action -->
+      <button class="stopwatch-btn" id="btn-start-pause">
+        <svg id="svg-start-icon" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3" />
+        </svg>
+        <span id="txt-start-pause">Start</span>
+      </button>
+
+      <!-- Lap/Reset Action -->
+      <button class="stopwatch-btn" id="btn-lap-reset" disabled>
+        <svg id="svg-lap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span id="txt-lap-reset">Lap</span>
+      </button>
+    </div>
+
+    <!-- Laps Log HUD -->
+    <section class="laps-log-panel" id="laps-panel">
+      <div class="panel-header">
+        <h3>Lap Records</h3>
+        <button class="btn-export" id="btn-export-csv">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          Export CSV
+        </button>
+      </div>
+
+      <div class="laps-table-wrapper">
+        <table class="laps-table">
+          <thead>
+            <tr>
+              <th style="width: 25%">Lap</th>
+              <th style="width: 37%">Split Time</th>
+              <th style="width: 38%">Cumulative</th>
+            </tr>
+          </thead>
+          <tbody id="laps-list-body">
+            <!-- Dynamic rows will be inserted here -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
